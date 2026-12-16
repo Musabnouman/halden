@@ -1,0 +1,14 @@
+# Security headers for every page and file served from the edge (Cloudflare Workers static assets).
+# script-src is 'self' only: the build has no inline scripts. style-src allows inline styles because
+# the animation libraries write style attributes; that is far lower risk than inline scripts.
+/*
+  Content-Security-Policy: default-src 'self'; img-src 'self' https://images.unsplash.com data:; font-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; upgrade-insecure-requests
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+  Cross-Origin-Opener-Policy: same-origin
+
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
