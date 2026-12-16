@@ -113,12 +113,17 @@ async function createEnquiry(request, env, url, ipHash) {
   return json({ ok: true, reference: id });
 }
 
-/** Bearer token check. Both sides are hashed first, so the comparison is fixed-length and constant-time. */
+/**
+ * Bearer token check. Both sides are hashed first, so the comparison is fixed-length and constant-time.
+ * The stored secret is trimmed: a secret piped in from a shell (Windows PowerShell adds a line break)
+ * or pasted with a stray space would otherwise never match.
+ */
 async function authorised(request, env) {
   const header = request.headers.get('Authorization') || '';
-  const token = header.startsWith('Bearer ') ? header.slice(7) : '';
-  if (!token || !env.ADMIN_TOKEN) return false;
-  const [given, expected] = await Promise.all([sha256(token), sha256(env.ADMIN_TOKEN)]);
+  const token = header.startsWith('Bearer ') ? header.slice(7).trim() : '';
+  const secret = (env.ADMIN_TOKEN || '').trim();
+  if (!token || !secret) return false;
+  const [given, expected] = await Promise.all([sha256(token), sha256(secret)]);
   return crypto.subtle.timingSafeEqual(given, expected);
 }
 

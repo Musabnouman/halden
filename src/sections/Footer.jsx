@@ -18,8 +18,9 @@ export default function Footer() {
         Halden
       </p>
       <p className="site-footer__note">
-        Halden is a fictional studio, designed and built by Muhammad Musab as a portfolio piece. Enquiries are stored to
-        show the backend working. Photographs from <a href="https://unsplash.com" rel="noopener noreferrer">Unsplash</a>.
+        Halden is a fictional studio, designed and built by Muhammad Musab as a portfolio piece. The buildings pictured
+        are by other architects; the projects and texts are invented. Enquiries are stored to show the backend working.
+        Photographs from <a href="https://unsplash.com" rel="noopener noreferrer">Unsplash</a>.
       </p>
     </footer>
   );

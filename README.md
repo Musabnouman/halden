@@ -45,6 +45,7 @@ curl.exe -H "Authorization: Bearer <your token>" https://halden.elciastudy.worke
 
 ## Credits
 
-Photographs from [Unsplash](https://unsplash.com) (Unsplash License). Text effects from
+Photographs from [Unsplash](https://unsplash.com) (Unsplash License). The buildings in them are by
+other architects; Halden, its projects and their texts are invented. Text effects from
 [React Bits](https://reactbits.dev) (MIT + Commons Clause). Font: Archivo (SIL Open Font License)
 via Fontsource.

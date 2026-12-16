@@ -137,9 +137,14 @@ main:focus {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 16px var(--pad);
-  mix-blend-mode: difference;
-  color: #fff;
+  padding: 14px var(--pad);
+  /* A frosted paper bar, not mix-blend-mode: difference. Difference inverts a mid-grey photo into
+     more mid-grey, and the wordmark disappeared over the concrete shots. */
+  background: rgb(242 241 236 / 0.86);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--line);
+  color: var(--ink);
 }
 
 .brand {
@@ -165,6 +170,27 @@ main:focus {
   text-decoration: none;
 }
 
+/* Phones: at full size the brand and nav need 401px, measured on a 375px screen. */
+@media (max-width: 599px) {
+  .site-header {
+    gap: 12px;
+  }
+
+  .brand {
+    font-size: 1rem;
+  }
+
+  .site-nav {
+    gap: 12px;
+  }
+
+  .site-nav a {
+    font-size: 0.68rem;
+    font-stretch: 100%;
+    letter-spacing: 0.05em;
+  }
+}
+
 .skip-link {
   position: absolute;
   left: var(--pad);
@@ -172,7 +198,6 @@ main:focus {
   padding: 10px 14px;
   background: var(--ink);
   color: var(--paper);
-  mix-blend-mode: normal;
 }
 
 .skip-link:focus {
@@ -182,13 +207,16 @@ main:focus {
 /* ---------- Hero ---------- */
 
 .hero {
+  container-type: inline-size;
   padding: 96px var(--pad) 0;
 }
 
+/* "HALDEN" measures 5.19em wide at this width and weight, so dividing the container's width by 5.3
+   fills the line on every screen without overflowing. */
 .hero__title {
   display: block !important;
   margin-left: -0.04em;
-  font-size: clamp(4.5rem, 19.5vw, 22rem);
+  font-size: min(calc(100cqi / 5.3), 22rem);
   font-weight: 800;
   line-height: 0.78;
   letter-spacing: -0.045em;
@@ -220,7 +248,13 @@ main:focus {
 .hero__frame {
   margin: 0 calc(var(--pad) * -1);
   overflow: hidden;
-  aspect-ratio: 21 / 9;
+  aspect-ratio: 4 / 3;
+}
+
+@media (min-width: 800px) {
+  .hero__frame {
+    aspect-ratio: 21 / 9;
+  }
 }
 
 .hero__frame img {
@@ -261,6 +295,7 @@ main:focus {
 }
 
 .row {
+  --name-size: clamp(1.6rem, 4.2vw, 3.6rem);
   display: grid;
   grid-template-columns: 2.5rem 1fr auto;
   align-items: center;
@@ -278,7 +313,7 @@ main:focus {
 }
 
 .row__name {
-  font-size: clamp(1.6rem, 4.2vw, 3.6rem);
+  font-size: var(--name-size);
   font-weight: 700;
   font-stretch: 125%;
   line-height: 1;
@@ -311,8 +346,14 @@ main:focus {
 }
 
 @media (min-width: 900px) {
+  /* Each row is its own grid, so the name column is sized from the name's font size: the widest
+     name (STRAND HOUSING) measures 11.48em, and every row's columns line up. */
   .row {
-    grid-template-columns: 3rem 1.6fr 1fr 0.7fr 4rem;
+    grid-template-columns: 3rem calc(var(--name-size) * 11.6) 1fr 0.7fr 4rem;
+  }
+
+  .row__name {
+    white-space: nowrap;
   }
 
   .row__place,
@@ -383,7 +424,13 @@ main:focus {
 .work__frame {
   margin: 0;
   overflow: hidden;
-  aspect-ratio: 16 / 9;
+  aspect-ratio: 4 / 3;
+}
+
+@media (min-width: 800px) {
+  .work__frame {
+    aspect-ratio: 16 / 9;
+  }
 }
 
 .work__frame img {
@@ -460,6 +507,8 @@ main:focus {
   font-stretch: 100%;
   line-height: 1.12 !important;
   letter-spacing: -0.02em;
+  /* ScrollReveal wraps the text in an h2, which the global heading rule would uppercase. */
+  text-transform: none;
 }
 
 .studio__grid {
@@ -613,6 +662,7 @@ main:focus {
 /* ---------- Footer ---------- */
 
 .site-footer {
+  container-type: inline-size;
   padding: 48px var(--pad) 24px;
   border-top: 1px solid var(--ink);
 }
@@ -638,7 +688,7 @@ main:focus {
 
 .site-footer__mark {
   margin: 48px 0 16px -0.04em;
-  font-size: clamp(4.5rem, 20vw, 22rem);
+  font-size: min(calc(100cqi / 5.3), 22rem);
   font-weight: 800;
   font-stretch: 125%;
   line-height: 0.78;
