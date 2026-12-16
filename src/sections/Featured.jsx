@@ -30,8 +30,8 @@ export default function Featured() {
   );
 
   return (
-    <section className="featured" ref={root} aria-label="Featured projects">
-      {PROJECTS.filter((p) => p.featured).map((p) => (
+    <section className="featured" ref={root} aria-label="Project details">
+      {PROJECTS.map((p) => (
         <article key={p.id} id={p.id} className="work" aria-labelledby={`${p.id}-title`}>
           <figure className="work__frame">
             <Photo photo={p.photo} sizes="100vw" />

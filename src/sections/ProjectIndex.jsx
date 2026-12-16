@@ -12,6 +12,7 @@ import { photoSrc } from '../photos.js';
 export default function ProjectIndex() {
   const root = useRef(null);
   const follower = useRef(null);
+  const tracking = useRef(false);
   const [current, setCurrent] = useState(null);
 
   const { contextSafe } = useGSAP({ scope: root });
@@ -23,18 +24,31 @@ export default function ProjectIndex() {
 
   const onMove = (event) => {
     const box = root.current.getBoundingClientRect();
-    place(event.clientX - box.left, event.clientY - box.top);
+    // The first move after entering jumps straight to the pointer, so the photo never flies in from a corner.
+    place(event.clientX - box.left, event.clientY - box.top, !tracking.current);
+    tracking.current = true;
   };
 
   const onFocus = (event, id) => {
     setCurrent(id);
     const box = root.current.getBoundingClientRect();
     const row = event.currentTarget.getBoundingClientRect();
-    place(row.right - box.left - 280, row.top - box.top + row.height / 2, true);
+    // Park the photo just above the focused row (below it near the top) so the row's own text stays readable.
+    const top = row.top - box.top;
+    place(row.right - box.left - 230, top > 420 ? top - 202 : row.bottom - box.top + 202, true);
   };
 
   return (
-    <section id="index" className="index" aria-labelledby="index-title" ref={root} onPointerMove={onMove}>
+    <section
+      id="index"
+      className="index"
+      aria-labelledby="index-title"
+      ref={root}
+      onPointerMove={onMove}
+      onPointerLeave={() => {
+        tracking.current = false;
+      }}
+    >
       <div className="index__head">
         <h2 id="index-title">Selected work</h2>
         <p>{PROJECTS.length} projects, 2021 to 2025</p>
@@ -44,7 +58,7 @@ export default function ProjectIndex() {
           <li key={p.id}>
             <a
               className={`row${current === p.id ? ' is-current' : ''}`}
-              href={p.featured ? `#${p.id}` : '#contact'}
+              href={`#${p.id}`}
               onPointerEnter={() => setCurrent(p.id)}
               onPointerLeave={() => setCurrent(null)}
               onFocus={(e) => onFocus(e, p.id)}

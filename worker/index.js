@@ -21,7 +21,14 @@ const REF_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const json = (data, status = 200, extra = {}) =>
   new Response(JSON.stringify(data), { status, headers: { ...API_HEADERS, ...extra } });
 
-const clean = (value, max) => (typeof value === 'string' ? value.trim().replace(/[ \t]+/g, ' ').slice(0, max) : '');
+const CONTROL_CHARS = /[\u0000-\u0008\u000b-\u001f\u007f]/g;
+
+/** Strip control characters; single-line fields also lose line breaks. */
+function clean(value, max, { multiline = false } = {}) {
+  if (typeof value !== 'string') return '';
+  const text = value.replace(CONTROL_CHARS, '');
+  return (multiline ? text.replace(/[ \t]+/g, ' ') : text.replace(/\s+/g, ' ')).trim().slice(0, max);
+}
 
 async function sha256(text) {
   return new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)));
@@ -80,12 +87,13 @@ async function createEnquiry(request, env, url, ipHash) {
   const { data, error } = await readJson(request, url);
   if (error) return error;
 
-  // Bot traps: a hidden field, and a form sent faster than a person can type.
-  if (clean(data.website, 200) || Number(data.elapsedMs) < 3000) return json({ ok: true, reference: reference() });
+  // Bot traps: a hidden field, and a form sent faster than a person can type (a missing time counts
+  // as too fast). Both only stop naive bots, so they get a fake success; the rate limit is the real control.
+  if (clean(data.website, 200) || !(Number(data.elapsedMs) >= 3000)) return json({ ok: true, reference: reference() });
 
   const name = clean(data.name, 80);
   const email = clean(data.email, 120).toLowerCase();
-  const message = clean(data.message, 2000);
+  const message = clean(data.message, 2000, { multiline: true });
   if (name.length < 2) return json({ error: 'Add your name.', field: 'name' }, 422);
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return json({ error: 'That email address does not look complete.', field: 'email' }, 422);
   if (!PROJECT_TYPES.includes(data.projectType)) return json({ error: 'Choose a project type.', field: 'projectType' }, 422);

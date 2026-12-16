@@ -20,9 +20,11 @@ token-protected admin API. Built by Muhammad Musab with Claude Code.
     Worker secret. Tokens are compared as SHA-256 digests with `crypto.subtle.timingSafeEqual`, so
     the check is constant-time; failed attempts are rate limited.
 - **Security:** same-origin check on POST, JSON only, 8 KB limit, rate limiting (Cloudflare's
-  limiter plus an exact per-minute counter in D1), two bot traps (a hidden field and a minimum
-  time to fill the form), bound SQL parameters, IPs kept only as salted hashes, strict security
-  headers (CSP `script-src 'self'`, HSTS, frame denial, `nosniff`).
+  limiter plus an exact per-minute counter in D1), bound SQL parameters, control characters
+  stripped, IPs kept only as salted hashes, strict security headers (CSP `script-src 'self'`,
+  HSTS, frame denial, `nosniff`). Two cheap filters catch naive bots, a hidden field and a minimum
+  time to fill the form; both get a fake success so the bot learns nothing. They are client-side
+  signals, so the rate limit is the control that actually holds.
 
 ## Run it
 
